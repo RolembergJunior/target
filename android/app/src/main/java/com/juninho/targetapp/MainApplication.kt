@@ -1,4 +1,4 @@
-package com.targetapp
+package com.juninho.targetapp
 
 import android.app.Application
 import android.content.res.Configuration

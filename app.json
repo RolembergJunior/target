@@ -2,6 +2,21 @@
   "expo": {
     "name": "target-app",
     "slug": "target-app",
-    "version": "1.0.0"
+    "scheme": "target-app",
+    "version": "1.0.0",
+    "android": {
+      "package": "com.juninho.targetapp",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#3D44CD"
+      }
+    },
+    "ios": {
+      "bundleIdentifier": "com.juninho.targetapp",
+      "icon": "./assets/ios-icon.png"
+    },
+    "plugins": [
+      "expo-router"
+    ]
   }
 }
