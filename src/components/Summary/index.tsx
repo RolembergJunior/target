@@ -14,13 +14,13 @@ interface Props {
     size: number;
     color: string;
   };
-  isLeft?: boolean;
+  isRight?: boolean;
 }
 
-export default function Summary({ data, icon, isLeft = false }: Props) {
+export default function Summary({ data, icon, isRight = false }: Props) {
   return (
     <View style={styles.container}>
-      <View style={[styles.header, isLeft && { justifyContent: "flex-end" }]}>
+      <View style={[styles.header, isRight && { justifyContent: "flex-end" }]}>
         <MaterialIcons name={icon.name} size={icon.size} color={icon.color} />
         <Text style={styles.label}>{data.label}</Text>
       </View>
