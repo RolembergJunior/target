@@ -1,26 +1,71 @@
-import { fontFamily } from "@/theme/fontFamily";
-import { router } from "expo-router";
-import { Button, Text, View } from "react-native";
+import Button from "@/components/Button";
+import HomeHeader from "@/components/HomeHeader";
+import { List } from "@/components/List";
+import Target from "@/components/Target";
+import { useRouter } from "expo-router";
+import { StatusBar, View } from "react-native";
+
+const summary = {
+  total: "R$ 2.680,00",
+  input: {
+    label: "Entradas",
+    value: "R$ 6,184.90",
+  },
+  output: {
+    label: "Saídas",
+    value: "R$ 2,184.90",
+  },
+};
+
+const targets = [
+  {
+    id: 1,
+    name: "Comprar Cadeira ergonômica",
+    percentage: "50%",
+    current: 1000,
+    target: "2000",
+  },
+  {
+    id: 2,
+    name: "Comprar Monitor 24 polegadas",
+    percentage: "30%",
+    current: 600,
+    target: "2000",
+  },
+  {
+    id: 3,
+    name: "Comprar Teclado Mecânico",
+    percentage: "10%",
+    current: 200,
+    target: "2000",
+  },
+];
 
 export default function Index() {
-  return (
-    <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-      <Text style={{ fontFamily: fontFamily.bold, fontSize: 34 }}>
-        Olá, Boneca!!
-      </Text>
+  const router = useRouter();
 
-      <Button
-        title="Ir para Target"
-        onPress={() => router.navigate("/target")}
+  return (
+    <View style={{ flex: 1 }}>
+      <StatusBar barStyle="light-content" />
+      <HomeHeader data={summary} />
+
+      <List
+        title="Metas"
+        data={targets}
+        emptyMessage="Nenhuma meta encontrada"
+        contentStyle={{ paddingHorizontal: 24 }}
+        renderItem={({ item }) => (
+          <Target
+            key={item.id}
+            data={item}
+            onPress={() => router.navigate(`/in-progress/${item.id}`)}
+          />
+        )}
       />
-      <Button
-        title="Ir para Transaction"
-        onPress={() => router.navigate("/transaction/123123123")}
-      />
-      <Button
-        title="Ir para In Progress"
-        onPress={() => router.navigate("/in-progress/123123123")}
-      />
+
+      <View style={{ padding: 24, paddingBottom: 32 }}>
+        <Button title="Nova meta" onPress={() => router.navigate("/target")} />
+      </View>
     </View>
   );
 }
