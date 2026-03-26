@@ -1,11 +1,16 @@
 import Button from "@/components/Button";
 import { List } from "@/components/List";
+import Loading from "@/components/Loading";
 import PageHeader from "@/components/PageHeader";
 import Progress from "@/components/Progress";
+import { TargetProps } from "@/components/Target";
 import { Transaction } from "@/components/Transaction";
+import { useTargetDatabase } from "@/database/useTargetDatabase";
+import { numberToCurrency } from "@/utils/numberToCurrency";
 import { TransactionType } from "@/utils/TransactionTypes";
-import { router, useLocalSearchParams } from "expo-router";
-import { View } from "react-native";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useCallback, useState } from "react";
+import { Alert, View } from "react-native";
 
 const defaultProgressData = {
   target: "R$ 1.790,00",
@@ -38,19 +43,59 @@ const transactions = [
 ];
 
 export default function InProgress() {
+  const [details, setDetails] = useState<TargetProps>({
+    name: "",
+    current: "R$ 0,00",
+    target: "R$ 0,00",
+    percentage: 0,
+  });
+  const [isFetching, setIsFetching] = useState(true);
+
   const params = useLocalSearchParams();
+
+  const targetData = useTargetDatabase();
+
+  useFocusEffect(
+    useCallback(() => {
+      fetchDetails();
+    }, []),
+  );
+
+  async function fetchDetails() {
+    try {
+      const response = await targetData.show(params.id as string);
+
+      const normalizedDetails = {
+        name: response.name,
+        current: numberToCurrency(response.current),
+        target: numberToCurrency(response.amount),
+        percentage: response.percentage,
+      };
+
+      setDetails(normalizedDetails);
+    } catch (error) {
+      Alert.alert("Erro", "Não foi possível carregar os dados da meta");
+      console.error(error);
+    } finally {
+      setIsFetching(false);
+    }
+  }
+
+  if (isFetching) {
+    return <Loading />;
+  }
 
   return (
     <View style={{ flex: 1, padding: 24, gap: 32 }}>
       <PageHeader
-        title="Playstation 5"
+        title={details.name}
         rightButton={{
           icon: "edit",
           onPress: () => router.navigate(`/edit/${params.id}`),
         }}
       />
 
-      <Progress data={defaultProgressData} />
+      <Progress data={details} />
 
       <List
         title="Transações"

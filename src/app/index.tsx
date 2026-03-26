@@ -1,9 +1,13 @@
 import Button from "@/components/Button";
 import HomeHeader from "@/components/HomeHeader";
 import { List } from "@/components/List";
-import Target from "@/components/Target";
-import { useRouter } from "expo-router";
-import { StatusBar, View } from "react-native";
+import Loading from "@/components/Loading";
+import Target, { TargetProps } from "@/components/Target";
+import { useTargetDatabase } from "@/database/useTargetDatabase";
+import { numberToCurrency } from "@/utils/numberToCurrency";
+import { useFocusEffect, useRouter } from "expo-router";
+import { useCallback, useState } from "react";
+import { Alert, StatusBar, View } from "react-native";
 
 const summary = {
   total: "R$ 2.680,00",
@@ -17,32 +21,44 @@ const summary = {
   },
 };
 
-const targets = [
-  {
-    id: 1,
-    name: "Comprar Cadeira ergonômica",
-    percentage: "50%",
-    current: 1000,
-    target: "2000",
-  },
-  {
-    id: 2,
-    name: "Comprar Monitor 24 polegadas",
-    percentage: "30%",
-    current: 600,
-    target: "2000",
-  },
-  {
-    id: 3,
-    name: "Comprar Teclado Mecânico",
-    percentage: "10%",
-    current: 200,
-    target: "2000",
-  },
-];
-
 export default function Index() {
+  const [targets, setTargets] = useState<TargetProps[]>([]);
+  const [isFetching, setIsFetching] = useState(true);
+
   const router = useRouter();
+
+  const targetDataBase = useTargetDatabase();
+
+  useFocusEffect(
+    useCallback(() => {
+      fetchLists();
+    }, []),
+  );
+
+  async function fetchLists() {
+    try {
+      const response = await targetDataBase.listBySavedValue();
+
+      const normalizedTargets = response.map((target) => ({
+        id: Number(target.id),
+        name: target.name,
+        current: numberToCurrency(target.current),
+        target: numberToCurrency(target.amount),
+        percentage: target.percentage.toFixed(0) + "%",
+      }));
+
+      setTargets(normalizedTargets);
+    } catch (error) {
+      Alert.alert("Erro", "Erro ao buscar listas");
+      console.error(error);
+    } finally {
+      setIsFetching(false);
+    }
+  }
+
+  if (isFetching) {
+    return <Loading />;
+  }
 
   return (
     <View style={{ flex: 1 }}>

@@ -11,7 +11,7 @@ export interface TargetProps {
   id?: number;
   name: string;
   percentage: string;
-  current: number;
+  current: string;
   target: string;
 }
 
