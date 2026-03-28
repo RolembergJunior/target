@@ -1,10 +1,10 @@
-import { Alert, View } from "react-native";
+import { Alert, StatusBar, View } from "react-native";
 import { router, useLocalSearchParams, useRouter } from "expo-router";
 import PageHeader from "@/components/PageHeader";
 import Input from "@/components/Input";
 import Button from "@/components/Button";
 import CurrencyInput from "@/components/CurrencyInput";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTargetDatabase } from "@/database/useTargetDatabase";
 
 export default function Target() {
@@ -14,6 +14,12 @@ export default function Target() {
   const params = useLocalSearchParams<{ id?: string }>();
 
   const targetDatabase = useTargetDatabase();
+
+  useEffect(() => {
+    if (!params?.id) return;
+
+    fetchDetails();
+  }, [params?.id]);
 
   function handleSave() {
     if (!target.name.trim() || target.amount <= 0) {
@@ -54,9 +60,41 @@ export default function Target() {
     }
   }
 
-  async function update() {
+  async function fetchDetails() {
     try {
-      Alert.alert("Meta Atualizada", "Meta atualizada com sucesso!");
+      setIsProcessing(true);
+      const response = await targetDatabase.show(params.id);
+
+      setTarget({
+        name: response.name,
+        amount: response.amount,
+      });
+    } catch (error) {
+      Alert.alert("Erro", "Erro ao buscar detalhes da meta");
+      console.error(error, "Erro ao buscar detalhes da meta");
+    } finally {
+      setIsProcessing(false);
+    }
+  }
+
+  async function update() {
+    setIsProcessing(true);
+
+    try {
+      await targetDatabase.update({
+        id: params.id,
+        name: target.name,
+        amount: target.amount,
+      });
+
+      Alert.alert("Meta Atualizada", "Meta atualizada com sucesso!", [
+        {
+          text: "OK",
+          onPress: () => {
+            router.back();
+          },
+        },
+      ]);
     } catch (error) {
       Alert.alert("Atenção", "Preencha todos os campos");
     } finally {
@@ -64,11 +102,50 @@ export default function Target() {
     }
   }
 
+  function handleDelete() {
+    if (!params?.id) return;
+
+    const confirm = async () => {
+      try {
+        await targetDatabase.remove(params.id);
+
+        Alert.alert("Meta Excluída", "Meta excluída com sucesso!", [
+          {
+            text: "OK",
+            onPress: () => {
+              router.replace("/");
+            },
+          },
+        ]);
+      } catch (error) {
+        Alert.alert("Erro", "Erro ao excluir meta");
+        console.error(error, "Erro ao excluir meta");
+      }
+    };
+
+    Alert.alert("Excluir Meta", "Tem certeza que deseja excluir esta meta?", [
+      {
+        text: "Cancelar",
+        onPress: () => null,
+        style: "cancel",
+      },
+      {
+        text: "Excluir",
+        onPress: confirm,
+      },
+    ]);
+  }
+
   return (
     <View style={{ flex: 1, padding: 24 }}>
+      <StatusBar barStyle="dark-content" />
       <PageHeader
         title="Meta"
         subtitle="Economize para alcançar sua meta financeira"
+        rightButton={{
+          icon: "delete",
+          onPress: handleDelete,
+        }}
       />
 
       <View style={{ marginTop: 32, gap: 24 }}>

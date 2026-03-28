@@ -21,7 +21,7 @@ export default function HomeHeader({ data }: Props) {
       colors={[colors.blue[500], colors.blue[800]]}
       style={styles.container}
     >
-      <View style={styles.container}>
+      <View>
         <Text style={styles.label}>Total que você possui</Text>
         <Text style={styles.total}>{data.total}</Text>
       </View>

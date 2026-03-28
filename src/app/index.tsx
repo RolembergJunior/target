@@ -4,34 +4,35 @@ import { List } from "@/components/List";
 import Loading from "@/components/Loading";
 import Target, { TargetProps } from "@/components/Target";
 import { useTargetDatabase } from "@/database/useTargetDatabase";
+import { useTransactionsDatabase } from "@/database/useTransactionsDatabase";
 import { numberToCurrency } from "@/utils/numberToCurrency";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
 import { Alert, StatusBar, View } from "react-native";
 
-const summary = {
-  total: "R$ 2.680,00",
-  input: {
-    label: "Entradas",
-    value: "R$ 6,184.90",
-  },
-  output: {
-    label: "Saídas",
-    value: "R$ 2,184.90",
-  },
-};
-
 export default function Index() {
+  const [summary, setSummary] = useState({
+    total: "R$ 0,00",
+    input: {
+      label: "Entradas",
+      value: "R$ 0,00",
+    },
+    output: {
+      label: "Saídas",
+      value: "R$ 0,00",
+    },
+  });
   const [targets, setTargets] = useState<TargetProps[]>([]);
   const [isFetching, setIsFetching] = useState(true);
 
   const router = useRouter();
 
   const targetDataBase = useTargetDatabase();
+  const transactionsDataBase = useTransactionsDatabase();
 
   useFocusEffect(
     useCallback(() => {
-      fetchLists();
+      fetchAllData();
     }, []),
   );
 
@@ -51,9 +52,34 @@ export default function Index() {
     } catch (error) {
       Alert.alert("Erro", "Erro ao buscar listas");
       console.error(error);
-    } finally {
-      setIsFetching(false);
     }
+  }
+
+  async function fetchSummary() {
+    try {
+      const response = await transactionsDataBase.summary();
+
+      setSummary({
+        total: numberToCurrency(response.total),
+        input: {
+          label: "Entradas",
+          value: numberToCurrency(response.input),
+        },
+        output: {
+          label: "Saídas",
+          value: numberToCurrency(response.output),
+        },
+      });
+    } catch (error) {
+      Alert.alert("Erro", "Erro ao buscar resumo");
+      console.error(error);
+    }
+  }
+
+  async function fetchAllData() {
+    await Promise.all([fetchLists(), fetchSummary()]);
+
+    setIsFetching(false);
   }
 
   if (isFetching) {

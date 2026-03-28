@@ -11,6 +11,7 @@ export const styles = StyleSheet.create({
     justifyContent: "flex-end",
     gap: 24,
   },
+  total: {},
   label: {
     fontSize: 12,
     color: colors.white,
